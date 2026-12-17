@@ -1,0 +1,147 @@
+/* version: 2.4 (2026-12-16) */
+@font-face {
+  font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap;
+  src: url("vendor/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap;
+  src: url("vendor/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+}
+
+:root { --zoom: 1; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column;
+  font-family: "Atkinson Hyperlegible", Verdana, Arial, sans-serif; font-weight: 700;
+  background: #fff; color: #000;
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip {
+  position: absolute; left: 12px; top: -200px; z-index: 99;
+  background: #ffd400; color: #000; padding: 16px 22px; font-size: 26px; border-radius: 10px;
+}
+.skip:focus { top: 12px; }
+
+#bar, #views {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch;
+  padding: 12px; background: #000;
+}
+#views { padding-top: 0; }
+#bar .gap { flex: 1; }
+
+button {
+  font: inherit; font-size: 34px; line-height: 1;
+  min-height: 84px; padding: 0 28px;
+  color: #000; background: #fff;
+  border: 5px solid #fff; border-radius: 14px; cursor: pointer;
+}
+button.small { font-size: 26px; padding: 0 18px; }
+button.go { background: #0a7a2a; color: #fff; font-size: 40px; }
+button.stop { background: #b00020; color: #fff; }
+button.on { background: #ffd400; color: #000; }
+button:focus-visible, select:focus-visible, input:focus-visible, [role=option]:focus-visible {
+  outline: 8px solid #ffd400; outline-offset: 3px; box-shadow: 0 0 0 4px #000;
+}
+button:active { transform: scale(0.97); }
+
+#views button { font-size: 26px; min-height: 64px; background: #000; color: #fff; }
+#views button[aria-pressed=true] { background: #ffd400; color: #000; border-color: #ffd400; }
+
+#warn {
+  padding: 16px; font-size: 28px; background: #ffd400; color: #000;
+  border-bottom: 5px solid #000;
+}
+
+/* The three views share the middle of the page; only one is visible.
+   Hidden views keep their size so the blocks still lay out correctly. */
+#main { flex: 1; min-height: 0; position: relative; }
+.view { position: absolute; inset: 0; visibility: hidden; }
+.view.active { visibility: visible; }
+
+#caption {
+  padding: 14px 18px; font-size: 32px; min-height: 68px;
+  background: #000; color: #ffd400;
+}
+
+/* Blockly: thicker selection ring and a clear "running now" highlight */
+.blocklySelected > .blocklyPath { stroke: #ffd400 !important; stroke-width: 6px !important; }
+.blocklyHighlighted > .blocklyPath { stroke: #ff2d2d !important; stroke-width: 8px !important; }
+.blocklyFlyoutBackground { stroke: #000; stroke-width: 3px; }
+
+/* ---------- list view ---------- */
+#listview, #driveview { overflow: auto; padding: 20px; font-size: calc(30px * var(--zoom)); }
+#listview { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(320px, 2fr); gap: 28px; align-content: start; }
+#listview h2, #driveview h2 { margin: 0 0 6px; font-size: 1.2em; }
+.hint { margin: 0 0 14px; font-weight: 400; font-size: 0.7em; max-width: 60ch; }
+#lv-add { display: grid; gap: 10px; }
+#lv-add button, #lv-actions button, #dv-pad button {
+  font-size: 1em; min-height: 2.6em; border-color: #000; text-align: left; color: #fff;
+}
+#lv-add button .key {
+  display: inline-block; min-width: 1.6em; margin-right: 0.5em; padding: 0.15em 0;
+  text-align: center; background: #fff; color: #000; border-radius: 8px;
+}
+.c-move { background: #0b4fd6; } .c-turn { background: #7a1fa2; } .c-wait { background: #a84300; }
+.c-sound { background: #b3134f; } .c-repeat { background: #14692f; }
+
+#lv-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+#lv-rows li {
+  display: flex; align-items: center; gap: 0.6em;
+  min-height: 2.4em; padding: 0.3em 0.6em;
+  margin-left: calc(var(--depth, 0) * 1.6em);
+  border: 4px solid #000; border-radius: 12px; background: #fff; cursor: pointer;
+}
+#lv-rows li .num {
+  flex: none; min-width: 1.8em; height: 1.8em; display: grid; place-items: center;
+  border-radius: 50%; background: #000; color: #fff;
+}
+#lv-rows li.plain { border-style: dashed; font-weight: 400; }
+#lv-rows li[aria-selected=true] { background: #ffd400; border-width: 6px; }
+#lv-rows li.running { background: #ff2d2d; color: #fff; }
+#lv-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+#lv-actions button { background: #000; text-align: center; font-size: 0.8em; padding: 0 0.8em; }
+#lv-actions button.stop { background: #b00020; }
+
+/* ---------- drive view ---------- */
+#dv-pad {
+  display: grid; gap: 14px; max-width: 900px;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-areas: ". f ." "l p r" ". b .";
+}
+#dv-pad button { text-align: center; min-height: 3.6em; font-size: 1.1em; }
+#dv-pad .f { grid-area: f; } #dv-pad .b { grid-area: b; } #dv-pad .l { grid-area: l; }
+#dv-pad .r { grid-area: r; } #dv-pad .p { grid-area: p; }
+#dv-pad .move { background: #0b4fd6; } #dv-pad .beep { background: #b3134f; }
+
+@media (max-width: 800px) { #listview { grid-template-columns: 1fr; } }
+
+/* ---------- dialogs ---------- */
+dialog {
+  width: min(900px, 94vw); max-height: 92vh; overflow: auto;
+  border: 6px solid #000; border-radius: 16px; padding: 24px; font-size: 24px;
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+dialog h2 { margin: 0 0 16px; font-size: 34px; }
+dialog h3 { margin: 22px 0 8px; font-size: 26px; }
+dialog p, dialog li { font-weight: 400; max-width: 62ch; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+.grid label { display: flex; flex-direction: column; gap: 6px; }
+.grid label.check { flex-direction: row; align-items: center; gap: 12px; grid-column: 1 / -1; }
+select, input[type=number] {
+  font: inherit; font-size: 26px; padding: 10px; border: 4px solid #000; border-radius: 10px;
+}
+input[type=checkbox] { width: 34px; height: 34px; }
+pre {
+  margin: 0; padding: 12px; max-height: 220px; overflow: auto;
+  font: 16px/1.4 Menlo, Consolas, monospace; background: #f1f1f1; border: 2px solid #000;
+  white-space: pre-wrap;
+}
+.row { display: flex; justify-content: space-between; margin-top: 22px; }
+.row button { border-color: #000; }
+
+/* ---------- large mouse pointer (SETUP: Normal / Big / Huge) ----------
+   A black arrow with a yellow edge, visible on both white and black areas.
+   Browsers do not draw page pointers larger than 128 pixels. */
+html[data-cursor=big], html[data-cursor=big] * { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 32 32'><path d='M4 2 L4 26 L10 20 L14 30 L18 28 L14 19 L23 19 Z' fill='black' stroke='%23ffd400' stroke-width='2.5' stroke-linejoin='round'/></svg>") 8 4, auto !important; }
+html[data-cursor=huge], html[data-cursor=huge] * { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 32 32'><path d='M4 2 L4 26 L10 20 L14 30 L18 28 L14 19 L23 19 Z' fill='black' stroke='%23ffd400' stroke-width='2.5' stroke-linejoin='round'/></svg>") 15 7, auto !important; }
